@@ -1,7 +1,9 @@
 class CategoriesController < ApplicationController
+  before_action :require_admin, except: [:index, :show]
   
   def new 
     @category = Category.new
+    @admin = User.create(username: 'john', email: 'john@example.com', password: 'password', admin: true)
   end
 
   def index 
@@ -28,5 +30,12 @@ class CategoriesController < ApplicationController
 
   def category_params
     params.require(:category).permit(:name)
+  end
+
+  def require_admin
+    if !(logged_in? && current_user.admin?)
+      flash[:alert] = "Only admin can perform current action"
+      redirect_to categories_path
+    end
   end
 end
